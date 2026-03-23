@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐾 宠物托管系统</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="loginPage" class="login-container">
+      <div class="login-card fade-in">
+        <div class="login-header">
+          <h1>Sign In</h1>
+        </div>
+
+        <form id="loginForm" class="fade-in">
+          <div class="form-group">
+            <input type="text" id="loginUsername" placeholder="程序员Bill" required>
+          </div>
+          <div class="form-group" style="position: relative; margin-bottom: 16px;">
+            <input type="password" id="loginPassword" placeholder="••••••••" required>
+            <span onclick="togglePassword('loginPassword')">👁️</span>
+          </div>
+          <div class="form-options" style="text-align: right; margin-bottom: 32px;">
+            <button type="button" class="forgot-password-btn" onclick="showForgotPassword()">Forgot Password ?</button>
+          </div>
+          <button type="submit" class="btn btn-primary">Sign In</button>
+        </form>
+
+        <form id="registerForm" class="hidden">
+          <div class="form-group">
+            <input type="text" id="regUsername" placeholder="请输入用户名" required>
+          </div>
+          <div class="form-group">
+            <input type="password" id="regPassword" placeholder="请输入密码 (至少6位)" required>
+          </div>
+          <div class="form-group">
+            <input type="password" id="regConfirmPassword" placeholder="请再次输入密码" required>
+          </div>
+          <button type="submit" class="btn btn-primary">注册</button>
+        </form>
+
+        <form id="forgotForm" class="hidden">
+          <div class="form-group">
+            <input type="text" id="forgotUsername" placeholder="请输入用户名" required>
+          </div>
+          <div class="form-group">
+            <input type="password" id="forgotNewPassword" placeholder="请输入新密码" required>
+          </div>
+          <div class="form-group">
+            <input type="password" id="forgotConfirmPassword" placeholder="请再次输入新密码" required>
+          </div>
+          <button type="submit" class="btn btn-primary">重置密码</button>
+        </form>
+
+        <div class="divider">
+          <span></span>
+          <span>Or sign in with</span>
+          <span></span>
+        </div>
+
+        <div class="social-login">
+          <button class="social-btn" title="Google" onclick="socialLogin('google')">G</button>
+          <button class="social-btn" title="Apple" onclick="socialLogin('apple')">🍎</button>
+          <button class="social-btn" title="X" onclick="socialLogin('x')">X</button>
+        </div>
+
+        <div class="login-footer">
+          <p id="loginFooterText">
+            还没有账户？
+            <button type="button" class="btn-link" onclick="toggleAuthMode()">立即注册</button>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="mainApp" class="app-container hidden">
+      <nav class="top-nav">
+        <div class="nav-brand">
+          <span class="logo">🐾</span>
+          <h1>宠物托管系统</h1>
+        </div>
+        <div class="nav-user">
+          <div class="user-info">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <span id="currentUsername">用户</span>
+          </div>
+          <button class="logout-btn" onclick="logout()">退出登录</button>
+        </div>
+      </nav>
+
+      <main class="main-content">
+        <div class="stats-container">
+          <div class="stat-card total">
+            <div class="stat-icon">🐾</div>
+            <span class="stat-number" id="statTotal">0</span>
+            <span class="stat-label">宠物总数</span>
+          </div>
+          <div class="stat-card cat">
+            <div class="stat-icon">🐱</div>
+            <span class="stat-number" id="statCat">0</span>
+            <span class="stat-label">猫咪</span>
+          </div>
+          <div class="stat-card dog">
+            <div class="stat-icon">🐕</div>
+            <span class="stat-number" id="statDog">0</span>
+            <span class="stat-label">狗狗</span>
+          </div>
+          <div class="stat-card other">
+            <div class="stat-icon">🐰</div>
+            <span class="stat-number" id="statOther">0</span>
+            <span class="stat-label">其他</span>
+          </div>
+        </div>
+
+        <div id="addPage" class="fade-in">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">➕ 添加新宠物</h2>
+            </div>
+            <form id="addPetForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>宠物姓名 *</label>
+                  <input type="text" id="petName" placeholder="请输入宠物姓名" required>
+                </div>
+                <div class="form-group">
+                  <label>宠物类型 *</label>
+                  <select id="petType" required onchange="handleTypeChange()">
+                    <option value="">请选择类型</option>
+                    <option value="猫">🐱 猫</option>
+                    <option value="狗">🐕 狗</option>
+                    <option value="兔子">🐰 兔子</option>
+                    <option value="鸟">🐦 鸟</option>
+                    <option value="仓鼠">🐹 仓鼠</option>
+                    <option value="other">🐾 其他</option>
+                  </select>
+                  <input type="text" id="customType" class="hidden" placeholder="请输入其他类型">
+                </div>
+                <div class="form-group">
+                  <label>年龄 (岁) *</label>
+                  <input type="number" id="petAge" min="0" max="30" placeholder="请输入年龄" required>
+                </div>
+                <div class="form-group">
+                  <label>品种</label>
+                  <input type="text" id="petBreed" placeholder="请输入品种">
+                </div>
+                <div class="form-group">
+                  <label>性别</label>
+                  <select id="petGender">
+                    <option value="">请选择</option>
+                    <option value="公">公 ♂</option>
+                    <option value="母">母 ♀</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>主人姓名</label>
+                  <input type="text" id="petOwner" placeholder="请输入主人姓名">
+                </div>
+                <div class="form-group">
+                  <label>联系电话</label>
+                  <input type="tel" id="petPhone" placeholder="请输入联系电话">
+                </div>
+                <div class="form-group">
+                  <label>备注</label>
+                  <textarea id="petNotes" rows="3" placeholder="请输入备注信息"></textarea>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top: 20px;">
+                <label>宠物照片</label>
+                <div class="image-upload" onclick="document.getElementById('petImage').click()">
+                  <div id="uploadPlaceholder">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">📷</div>
+                    <p>点击上传宠物照片</p>
+                    <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 8px;">支持 JPG、PNG 格式</p>
+                  </div>
+                  <div id="imagePreviewContainer" class="hidden">
+                    <div class="image-preview">
+                      <img id="previewImg" src="" alt="预览">
+                      <button type="button" class="btn-remove" onclick="removeImage(event)">×</button>
+                    </div>
+                  </div>
+                </div>
+                <input type="file" id="petImage" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="resetAddForm()">重置</button>
+                <button type="submit" class="btn btn-primary">添加宠物</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="listPage" class="hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">📋 宠物列表</h2>
+              <button class="btn btn-danger" onclick="clearAllPets()">🗑️ 清空数据</button>
+            </div>
+            <div class="filter-bar">
+              <div class="form-group">
+                <input type="text" id="searchInput" placeholder="🔍 搜索宠物姓名、主人或品种" oninput="renderPetList()">
+              </div>
+              <div class="form-group">
+                <select id="filterType" onchange="renderPetList()">
+                  <option value="">全部类型</option>
+                  <option value="猫">🐱 猫</option>
+                  <option value="狗">🐕 狗</option>
+                  <option value="兔子">🐰 兔子</option>
+                  <option value="鸟">🐦 鸟</option>
+                  <option value="仓鼠">🐹 仓鼠</option>
+                  <option value="其他">🐾 其他</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <select id="sortBy" onchange="renderPetList()">
+                  <option value="newest">最新添加</option>
+                  <option value="name">按姓名</option>
+                  <option value="age">按年龄</option>
+                  <option value="type">按类型</option>
+                </select>
+              </div>
+            </div>
+            <div id="petListContainer" class="pet-list"></div>
+          </div>
+        </div>
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchTab('add')">
+          <span class="icon">➕</span>
+          <span class="label">添加宠物</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('list')">
+          <span class="icon">📋</span>
+          <span class="label">宠物列表</span>
+        </button>
+      </nav>
+    </div>
+
+    <div id="detailModal" class="modal-overlay hidden" onclick="closeModal(event, 'detailModal')">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <h3>🐾 宠物详情</h3>
+          <button class="btn-close" onclick="closeModal(null, 'detailModal')">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="detail-content" id="detailContent"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal(null, 'detailModal')">关闭</button>
+          <button class="btn btn-primary" onclick="editFromDetail()">✏️ 编辑</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="editModal" class="modal-overlay hidden" onclick="closeModal(event, 'editModal')">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <h3>✏️ 编辑宠物</h3>
+          <button class="btn-close" onclick="closeModal(null, 'editModal')">×</button>
+        </div>
+        <div class="modal-body">
+          <form id="editPetForm">
+            <input type="hidden" id="editPetId">
+            <div class="form-row">
+              <div class="form-group">
+                <label>宠物姓名 *</label>
+                <input type="text" id="editName" required>
+              </div>
+              <div class="form-group">
+                <label>宠物类型 *</label>
+                <select id="editType" required>
+                  <option value="猫">🐱 猫</option>
+                  <option value="狗">🐕 狗</option>
+                  <option value="兔子">🐰 兔子</option>
+                  <option value="鸟">🐦 鸟</option>
+                  <option value="仓鼠">🐹 仓鼠</option>
+                  <option value="其他">🐾 其他</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>年龄 (岁) *</label>
+                <input type="number" id="editAge" min="0" max="30" required>
+              </div>
+              <div class="form-group">
+                <label>品种</label>
+                <input type="text" id="editBreed">
+              </div>
+              <div class="form-group">
+                <label>性别</label>
+                <select id="editGender">
+                  <option value="">请选择</option>
+                  <option value="公">公 ♂</option>
+                  <option value="母">母 ♀</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>主人姓名</label>
+                <input type="text" id="editOwner">
+              </div>
+              <div class="form-group">
+                <label>联系电话</label>
+                <input type="tel" id="editPhone">
+              </div>
+              <div class="form-group">
+                <label>备注</label>
+                <textarea id="editNotes" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top: 20px;">
+              <label>宠物照片</label>
+              <div id="editImageContainer">
+                <div class="image-upload" onclick="document.getElementById('editImageInput').click()">
+                  <div id="editUploadPlaceholder">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">📷</div>
+                    <p>点击更换照片</p>
+                  </div>
+                  <div id="editImagePreviewContainer" class="hidden">
+                    <div class="image-preview">
+                      <img id="editPreviewImg" src="" alt="预览">
+                      <button type="button" class="btn-remove" onclick="removeEditImage(event)">×</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <input type="file" id="editImageInput" accept="image/*" class="hidden" onchange="handleEditImageUpload(event)">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" onclick="closeModal(null, 'editModal')">取消</button>
+          <button class="btn btn-primary" onclick="saveEdit()">保存修改</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="notificationContainer"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
